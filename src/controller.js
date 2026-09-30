@@ -69,3 +69,22 @@ export const editNotesById = (req, res) => {
     message: 'Catatan Tidak Berhasil Diperbarui'
   });
 };
+
+export const deleteNotesById = (req, res) => {
+  const { id } = req.params;
+  const index = notes.findIndex((n) => n.id === id);
+
+  if (index !== -1) {
+    notes.splice(index, 1);
+
+    return res.json({
+      status:'success',
+      message: 'Catatan berhasil di hapus'
+    });
+  };
+
+  return res.status(404).json({
+    status: 'fail',
+    message:'Catatan Tidak berhasil untuk dihapus'
+  });
+};
