@@ -31,6 +31,6 @@
   "dependencies": {
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "nanoid": "^6.0.1"
+    "nanoid": "^6.0.2"
   }
 }
