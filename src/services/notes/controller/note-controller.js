@@ -1,7 +1,9 @@
 import { nanoid } from 'nanoid';
 import notes from '../notes.js';
+import response from '../../../utils/response.js';
+import { InvariantError, NotFoundError } from '../../../exceptions/index.js';
 
-export const createNotes = (req, res) => {
+export const createNotes = (req, res, next) => {
     const { title = 'untittled', tags, body } = req.body;
     const id = nanoid(16);
     const createdAt = new Date().toISOString();
@@ -12,18 +14,11 @@ export const createNotes = (req, res) => {
 
     const isSuccess = notes.filter((note) => note.id === id).length > 0;
 
-    if (isSuccess === true) {
-        return res.status(201).json({
-            status: 'success',
-            message: 'Data Berhasil ditambahkan',
-            data: { noteId: id }
-        });
+    if (!isSuccess) {
+        return next(new InvariantError('Catatan Gagal Ditemukan'));
     }
 
-    return res.status(500).json({
-        status: 'fail',
-        message: 'Catatan Gagal Ditambahkan'
-    });
+    return response(res, 201, 'Catatan Berhasil Ditemukan', { noteId : id });
 };
 
 export const getNotes = (req, res) => {
@@ -33,59 +28,42 @@ export const getNotes = (req, res) => {
     });
 };
 
-export const getNotesById = (req, res) => {
+export const getNotesById = (req, res, next) => {
     const { id } = req.params;
     const note = notes.find((n) => n.id === id);
 
-    if (note) {
-        return res.json({
-            status: 'success',
-            data: { note }
-        });
+    if (!note) {
+        return next(new NotFoundError('Catatan Tidak Ditemukan'));
     }
-    return res.status(404).json({
-        status: 'fail',
-        message: 'Catatan tidak di temukan'
-    });
+
+    return response(res, 200, 'Catatan Sukses Ditampilkan', { note: note });
 };
 
-export const editNotesById = (req, res) => {
+export const editNotesById = (req, res, next) => {
     const { id } = req.params;
     const { title, tags, body } = req.body;
     const updatedAt = new Date().toISOString();
 
     const index = notes.findIndex((n) => n.id === id);
 
-    if (index !== -1) {
-        notes[index] = { ...notes[index], title, tags, body, updatedAt };
-        return res.json({
-            status: 'success',
-            message: 'Catatan berhasil diperbarui'
-        });
+    if (index === -1) {
+        return next(new NotFoundError('Catatan tidak bisa diEdit'));
     }
-    return res.status(404).json({
-        status: 'fail',
-        message: 'Catatan Tidak Berhasil Diperbarui'
-    });
+
+    notes[index] = { ...notes[index], title, tags, body, updatedAt };
+    return response(res, 200, 'Catatan Berhasil di Edit', notes[index]);
 };
 
 
 
-export const deleteNotesById = (req, res) => {
+export const deleteNotesById = (req, res, next) => {
     const { id } = req.params;
     const index = notes.findIndex((n) => n.id === id);
 
-    if (index !== -1) {
-        notes.splice(index, 1);
-
-        return res.json({
-            status:'success',
-            message: 'Catatan berhasil di hapus'
-        });
+    if (index === -1) {
+        return next(new NotFoundError('Catatan Tidak Ditemukan'));
     }
 
-    return res.status(404).json({
-        status: 'fail',
-        message:'Catatan Tidak berhasil untuk dihapus'
-    });
+    notes.splice(index, 1);
+    return response(res, 200, 'Catatan Berhasil Di Hapus');
 };
