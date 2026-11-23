@@ -1,6 +1,6 @@
 .env
 node_modules
 /node_modules
+notes-api-webserver.pem
 node_modules/.package-lock.json
 node_modules/eslint-config-dicodingacademy/index.js
-notes-api-webserver.pem
