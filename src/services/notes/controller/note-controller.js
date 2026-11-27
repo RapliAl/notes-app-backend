@@ -47,7 +47,8 @@ export const editNotesById = (req, res, next) => {
     const index = notes.findIndex((n) => n.id === id);
 
     if (index === -1) {
-        return next(new NotFoundError('Catatan tidak bisa diEdit'));
+        const status = res.status('500');
+        return next(new NotFoundError('Catatan tidak bisa diEdit', status));
     }
 
     notes[index] = { ...notes[index], title, tags, body, updatedAt };
