@@ -6,6 +6,9 @@ export const schema = Joi.object({
     tags : Joi.array().items(Joi.string()).required(),
 });
 
+export const noteQuerySchema = Joi.object({
+    title: Joi.string().empty()
+});
 // const createSchema = schema.tailor('create');
 // const updateSchema = schema.tailor('update');
 
